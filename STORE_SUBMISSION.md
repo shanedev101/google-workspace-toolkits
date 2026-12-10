@@ -42,7 +42,7 @@ KEY FEATURES:
 - Runs entirely locally inside your browser sandbox.
 - No external server connections.
 - No data collection, tracking, or telemetry.
-- Permissive open-source MIT licensed codebase.
+- Open-source codebase under the Apache License 2.0.
 ```
 
 ---

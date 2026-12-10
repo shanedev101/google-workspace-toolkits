@@ -70,6 +70,8 @@ async function run() {
 
   console.log('Copying static assets (manifest, styles, katex)...');
   fs.copyFileSync(getPath('manifest.json'), getPath('dist/manifest.json'));
+  fs.copyFileSync(getPath('LICENSE'), getPath('dist/LICENSE'));
+  fs.copyFileSync(getPath('NOTICE'), getPath('dist/NOTICE'));
   if (!fs.existsSync(getPath('dist/assets'))) {
     fs.mkdirSync(getPath('dist/assets'), { recursive: true });
   }

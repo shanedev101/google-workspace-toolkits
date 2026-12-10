@@ -9,7 +9,7 @@
 A Chrome extension that adds Markdown, Mermaid diagram, and KaTeX math rendering to Google Drive, Docs, and Sheets.
 
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-blue.svg?style=flat-square)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE)
 ![Vite](https://img.shields.io/badge/Bundler-Vite-646CFF.svg?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6.svg?style=flat-square)
 
@@ -61,4 +61,4 @@ npm run build
 
 ## License
 
-[MIT](LICENSE)
+Licensed under the [Apache License 2.0](LICENSE). You may use, change and share the code; keep the copyright and the [NOTICE](NOTICE) file, and say which files you changed. The name "Workspace Toolkit for Google" and its logo are not covered: a fork must use its own.

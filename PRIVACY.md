@@ -18,7 +18,7 @@ The extension makes no outbound network requests. All rendering — Markdown par
 
 ## Open source
 
-The full source code is available under the MIT License. You can audit exactly what the extension does.
+The full source code is available under the Apache License 2.0. You can audit exactly what the extension does.
 
 ## Questions
 
