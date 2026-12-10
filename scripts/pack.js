@@ -16,7 +16,8 @@ try {
     fs.unlinkSync(zipName);
   }
 
-  execSync(`npx bestzip ${zipName} dist/*`, { stdio: 'inherit' });
+  // Run inside dist so that manifest.json sits at the root of the zip.
+  execSync(`npx bestzip ../${zipName} *`, { cwd: 'dist', stdio: 'inherit' });
   console.log(`Done: ${zipName}`);
 } catch (error) {
   console.error('Packaging failed:', error);
