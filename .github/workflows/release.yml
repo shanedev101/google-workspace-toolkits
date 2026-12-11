@@ -32,6 +32,9 @@ jobs:
       - name: Format Check
         run: npx prettier --check "src/**/*.{ts,css}" "sidepanel.html" "*.json"
 
+      - name: Test
+        run: npm test
+
       - name: Build & Package
         run: npm run pack
 

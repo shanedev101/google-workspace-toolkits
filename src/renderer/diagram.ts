@@ -5,7 +5,18 @@
  */
 import mermaid from 'mermaid';
 
-let mermaidInitialized = false;
+// Mermaid's own dark pie colours are nearly black on a dark background.
+const DARK_PIE = ['#58a6ff', '#3fb950', '#d29922', '#f778ba', '#a371f7', '#39c5cf', '#ff7b72'];
+
+const darkVariables = {
+  ...Object.fromEntries(DARK_PIE.map((color, i) => [`pie${i + 1}`, color])),
+  pieSectionTextColor: '#0d1117',
+  pieTitleTextColor: '#c9d1d9',
+  pieLegendTextColor: '#c9d1d9',
+  pieStrokeColor: '#0d1117',
+  pieOuterStrokeColor: '#30363d',
+  pieOpacity: '1',
+};
 
 /**
  * Finds all `<pre><code class="language-mermaid">` blocks inside `container`,
@@ -22,15 +33,14 @@ export async function renderDiagrams(
   const elements = container.querySelectorAll('pre code.language-mermaid');
   if (elements.length === 0) return;
 
-  if (!mermaidInitialized) {
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: isDarkMode ? 'dark' : 'default',
-      securityLevel: 'strict',
-      logLevel: 'fatal',
-    });
-    mermaidInitialized = true;
-  }
+  // Initialised on every call so a theme change applies to the next preview.
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: isDarkMode ? 'dark' : 'default',
+    themeVariables: isDarkMode ? darkVariables : {},
+    securityLevel: 'strict',
+    logLevel: 'fatal',
+  });
 
   for (let i = 0; i < elements.length; i++) {
     const codeElement = elements[i];
@@ -50,6 +60,10 @@ export async function renderDiagrams(
       const uniqueId = `mermaid-svg-${Date.now()}-${i}`;
       const { svg } = await mermaid.render(uniqueId, rawCode);
       chartDiv.innerHTML = svg;
+      // A pie stretches to the full width and gets huge. Other diagrams keep
+      // their size, because shrinking a tall flowchart makes its text unreadable.
+      const chart = chartDiv.querySelector('svg');
+      if (chart && rawCode.trim().startsWith('pie')) chart.style.maxHeight = '360px';
     } catch (err) {
       const errMessage = err instanceof Error ? err.message : String(err);
       chartDiv.innerHTML = `

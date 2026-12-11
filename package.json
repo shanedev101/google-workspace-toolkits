@@ -8,6 +8,7 @@
     "build": "tsc && node scripts/build.js",
     "pack": "node scripts/pack.js",
     "lint": "eslint src --ext .ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
     "format": "prettier --write \"src/**/*.{ts,css}\" \"scripts/**/*.js\" \"sidepanel.html\" \"*.json\" \"*.md\""
   },
   "keywords": [

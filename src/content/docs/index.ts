@@ -2,12 +2,30 @@ import { createShadowContainer } from '../shared/shadow-ui';
 import { renderMarkdown } from '../../renderer/markdown';
 import { renderDiagrams } from '../../renderer/diagram';
 import { getThemePreference, injectGlobalButtonStyles, isContextValid } from '../shared/utils';
+import { closeOnEscape } from '../shared/escape';
+import { placeIndicator } from './placement';
+import { getSelectedDocsText, isMarkdownSelection } from './selection';
+import { AUTO_CARD_ID, createAutoPreview, watchAutoPreview } from '../shared/auto-preview';
+import { looksLikeMarkdown, stripFence } from '../shared/markdown-detect';
 
 let isDark = false;
 getThemePreference((dark) => {
   isDark = dark;
   updateTheme();
   injectGlobalButtonStyles(isDark);
+});
+
+let autoOn = false;
+let hintShown = false;
+const SCREEN_READER_HINT = [
+  '**Auto preview needs one Docs setting**',
+  'Turn it on once: **Tools > Accessibility > Turn on screen reader support**, then OK.',
+  'Until then, use the **Preview Markdown** button.',
+].join('\n\n');
+const autoPreview = createAutoPreview(() => isDark);
+watchAutoPreview((on) => {
+  autoOn = on;
+  if (!on) autoPreview.hide();
 });
 
 function updateTheme() {
@@ -20,77 +38,6 @@ function updateTheme() {
       root.classList.remove('dark');
     }
   }
-}
-
-function isMarkdownSelection(text: string): boolean {
-  if (!text || text.trim().length < 3) return false;
-
-  // Explicitly wrapped blocks are perfectly identified
-  if (/^```(?:markdown|md|math)?\s*[\s\S]*?\s*```$/i.test(text.trim())) {
-    return true;
-  }
-
-  const rules = [
-    /^#+\s+/m, // Headings
-    /^\s*[-*+]\s+/m, // Lists
-    /^\s*\d+\.\s+/m, // Number lists
-    /`[^`]+`/m, // Code inline
-    /```/m, // Code block
-    /\[.+\]\(.+\)/m, // Links
-    /\*\*.+\*\*/m, // Bold
-    /___.+___/m, // Underline/Bold
-    /\$\$.+\$\$/ms, // KaTeX block math
-    /\$[^\s$][^$]*?[^\s$]\$/, // KaTeX inline math
-  ];
-
-  return rules.some((rule) => rule.test(text));
-}
-
-// Helper to get selected text from Google Docs (including hidden event target iframe/textarea selection)
-function getSelectedDocsText(): string {
-  // 1. Try standard window selection
-  let text = window.getSelection()?.toString() || '';
-  if (text.trim()) return text;
-
-  // 2. Try the Google Docs event-target elements (iframe or textarea)
-  const el = document.querySelector('.docs-texteventtarget-iframe, .docs-texteventtarget');
-  if (el) {
-    const tagName = el.tagName.toLowerCase();
-    if (tagName === 'iframe') {
-      const iframe = el as HTMLIFrameElement;
-      if (iframe.contentWindow) {
-        try {
-          text = iframe.contentWindow.document.getSelection()?.toString() || '';
-          if (text.trim()) return text;
-        } catch (_e) {
-          // Intentionally ignored — reading selection from a cross-origin
-          // iframe throws a SecurityError; fall through to the next strategy.
-        }
-      }
-    } else if (tagName === 'textarea') {
-      const textarea = el as HTMLTextAreaElement;
-      try {
-        const start = textarea.selectionStart;
-        const end = textarea.selectionEnd;
-        if (start !== null && end !== null && start !== end) {
-          text = textarea.value.substring(start, end);
-          if (text.trim()) return text;
-        }
-      } catch (_e) {
-        // Intentionally ignored — textarea selection access may fail in
-        // sandboxed contexts; fall through to the next strategy.
-      }
-    }
-  }
-
-  // 3. Fallback: Check docs-clip-shadow div
-  const clipShadow = document.querySelector('.docs-clip-shadow');
-  if (clipShadow) {
-    text = clipShadow.textContent || '';
-    if (text.trim()) return text;
-  }
-
-  return '';
 }
 
 let mouseX = 0;
@@ -156,6 +103,9 @@ if (window.isMdDocsContextValid && window.isMdDocsContextValid()) {
       return;
     }
 
+    // Clicking inside the auto preview card must not count as a new selection.
+    if ((e.target as HTMLElement | null)?.id === AUTO_CARD_ID) return;
+
     // Defer check slightly to allow Google Docs event handlers to process selection
     // and populate the hidden selection textarea/iframe.
     if (window.mdDocsActive) {
@@ -169,6 +119,7 @@ if (window.isMdDocsContextValid && window.isMdDocsContextValid()) {
   const cleanup = () => {
     removeFloatingIndicator();
     closeMarkdownSidebar();
+    autoPreview.hide();
   };
 
   chrome.runtime.onMessage.addListener((message) => {
@@ -185,6 +136,18 @@ if (window.isMdDocsContextValid && window.isMdDocsContextValid()) {
 function handleTextSelection(isDragSelection: boolean) {
   // Clear preview indicator if no selection
   const selectedText = getSelectedDocsText();
+
+  if (autoOn && looksLikeMarkdown(selectedText)) {
+    removeFloatingIndicator();
+    autoPreview.show(stripFence(selectedText));
+    return;
+  }
+  autoPreview.hide();
+  // Without screen reader support Docs hides the selected text, so say it once.
+  if (autoOn && isDragSelection && !selectedText.trim() && !hintShown) {
+    hintShown = true;
+    autoPreview.show(SCREEN_READER_HINT);
+  }
 
   if (selectedText.trim()) {
     if (isMarkdownSelection(selectedText)) {
@@ -290,24 +253,23 @@ function showFloatingIndicator(selectedText: string) {
   indicator.style.position = 'fixed';
   indicator.style.zIndex = '999999';
 
-  // Position near mouse coordinates if available, otherwise find kix cursor, or fallback to center top
-  let top = mouseY - 45;
-  let left = mouseX - 80;
+  // Sit below the selection: at the mouse, or at the text cursor for keyboard selection.
+  let pointer = { x: mouseX, y: mouseY };
+  let lowestY = Math.max(mouseY, startY);
+  let highestY = Math.min(mouseY, startY || mouseY);
 
   if (mouseX === 0 && mouseY === 0) {
-    const caret = document.querySelector('.kix-cursor, .kix-active-cursor-caret') as HTMLElement;
-    if (caret) {
-      const rect = caret.getBoundingClientRect();
-      top = rect.top - 45;
-      left = rect.left - 80;
-    } else {
-      top = 100;
-      left = window.innerWidth / 2 - 80;
-    }
+    const caret = document.querySelector('.kix-cursor, .kix-active-cursor-caret');
+    const rect = caret?.getBoundingClientRect();
+    pointer = { x: rect?.left ?? window.innerWidth / 2, y: rect?.bottom ?? 80 };
+    lowestY = pointer.y;
+    highestY = rect?.top ?? pointer.y;
   }
 
-  indicator.style.top = `${Math.max(10, top)}px`;
-  indicator.style.left = `${Math.max(10, Math.min(window.innerWidth - 180, left))}px`;
+  const view = { width: window.innerWidth, height: window.innerHeight };
+  const { top, left } = placeIndicator(pointer, lowestY, highestY, view);
+  indicator.style.top = `${top}px`;
+  indicator.style.left = `${left}px`;
 
   document.body.appendChild(indicator);
 
@@ -440,6 +402,7 @@ function openMarkdownSidebar(markdownText: string) {
   shadowRoot.appendChild(previewBody);
 
   document.body.appendChild(container);
+  closeOnEscape(container, closeMarkdownSidebar);
 
   // Apply initial theme classes.
   updateTheme();

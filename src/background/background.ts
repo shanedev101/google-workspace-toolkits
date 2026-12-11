@@ -5,8 +5,10 @@
  * - Opens the side panel when the extension icon is clicked.
  * - Registers and unregisters content scripts based on the user's enabled
  *   integrations and the permissions that have been granted.
- * - Adds a declarativeNetRequest rule to bypass CORS on Drive preview downloads.
+ * - Downloads Drive files for the Markdown preview.
  */
+import { fetchDriveFile } from './driveFile';
+
 chrome.runtime.onInstalled.addListener(() => {
   console.log('Workspace Toolkit for Google Chrome Extension Installed.');
 
@@ -23,63 +25,13 @@ chrome.runtime.onInstalled.addListener(() => {
   if (chrome.sidePanel) {
     chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(console.error);
   }
+});
 
-  // Register dynamic rules to bypass CORS on download redirects
-  if (chrome.declarativeNetRequest) {
-    const rules: chrome.declarativeNetRequest.Rule[] = [
-      {
-        id: 1,
-        priority: 1,
-        action: {
-          type: chrome.declarativeNetRequest.RuleActionType.MODIFY_HEADERS,
-          responseHeaders: [
-            {
-              header: 'Access-Control-Allow-Origin',
-              operation: chrome.declarativeNetRequest.HeaderOperation.SET,
-              value: 'https://drive.google.com',
-            },
-            {
-              header: 'Access-Control-Allow-Credentials',
-              operation: chrome.declarativeNetRequest.HeaderOperation.SET,
-              value: 'true',
-            },
-            {
-              header: 'Access-Control-Allow-Headers',
-              operation: chrome.declarativeNetRequest.HeaderOperation.SET,
-              value: '*',
-            },
-          ],
-        },
-        condition: {
-          urlFilter: '||googleusercontent.com',
-          initiatorDomains: ['drive.google.com'],
-          resourceTypes: [chrome.declarativeNetRequest.ResourceType.XMLHTTPREQUEST],
-        },
-      },
-    ];
-
-    chrome.declarativeNetRequest.getDynamicRules((existingRules) => {
-      const existingIds = existingRules.map((r) => r.id);
-      chrome.declarativeNetRequest.updateDynamicRules(
-        {
-          removeRuleIds: existingIds,
-          addRules: rules,
-        },
-        () => {
-          if (chrome.runtime.lastError) {
-            console.error(
-              '[Workspace Toolkit for Google] Failed to register dynamic rules:',
-              chrome.runtime.lastError.message
-            );
-          } else {
-            console.log(
-              '[Workspace Toolkit for Google] Dynamic CORS bypass rules registered successfully.'
-            );
-          }
-        }
-      );
-    });
-  }
+// Content scripts cannot download Drive files themselves because of page CORS.
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type !== 'GET_DRIVE_FILE' || sender.id !== chrome.runtime.id) return;
+  fetchDriveFile(message.fileId, sender.url || '').then(sendResponse);
+  return true;
 });
 
 // Sync registered content scripts on background startup

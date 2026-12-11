@@ -8,12 +8,23 @@ import {
   injectGlobalButtonStyles,
   isContextValid,
 } from '../shared/utils';
+import { closeOnEscape } from '../shared/escape';
+import { createAutoPreview, watchAutoPreview } from '../shared/auto-preview';
+import { looksLikeMarkdown, stripFence } from '../shared/markdown-detect';
 
 let isDark = false;
 getThemePreference((dark) => {
   isDark = dark;
   updateTheme();
   injectGlobalButtonStyles(isDark);
+});
+
+let autoOn = false;
+const autoPreview = createAutoPreview(() => isDark);
+watchAutoPreview((on) => {
+  autoOn = on;
+  if (!on) autoPreview.hide();
+  if (window.mdSheetsActive) handleSheetsCellSelection();
 });
 
 function updateTheme() {
@@ -62,6 +73,13 @@ function handleSheetsCellSelection() {
   if (!formulaInput) return;
 
   const cellText = getFormulaBarText(formulaInput);
+  if (autoOn && looksLikeMarkdown(cellText)) {
+    removeSheetsPreviewButton();
+    autoPreview.show(stripFence(cellText));
+    return;
+  }
+  autoPreview.hide();
+
   if (!cellText.trim()) {
     removeSheetsPreviewButton();
     return;
@@ -71,7 +89,7 @@ function handleSheetsCellSelection() {
   const isExplicit = /^```(?:markdown|md|math)?\s*[\s\S]*?\s*```$/i.test(cellText.trim());
 
   // Basic check to see if the cell contains Markdown content
-  const looksLikeMarkdown =
+  const mightBeMarkdown =
     isExplicit ||
     cellText.includes('#') ||
     cellText.includes('`') ||
@@ -81,7 +99,7 @@ function handleSheetsCellSelection() {
     cellText.startsWith('- ') ||
     cellText.startsWith('* ');
 
-  if ((isExplicit || looksLikeMarkdown) && cellText.trim().length > 3) {
+  if (mightBeMarkdown && cellText.trim().length > 3) {
     injectSheetsPreviewButton(cellText);
   } else {
     removeSheetsPreviewButton();
@@ -246,6 +264,7 @@ function openSheetsMarkdownModal(markdownText: string) {
   });
 
   document.body.appendChild(container);
+  closeOnEscape(container, closeSheetsMarkdownModal);
 
   // Sync themes
   updateTheme();
@@ -314,6 +333,7 @@ if (window.isMdSheetsContextValid && window.isMdSheetsContextValid()) {
     }
     removeSheetsPreviewButton();
     closeSheetsMarkdownModal();
+    autoPreview.hide();
   };
 
   chrome.runtime.onMessage.addListener((message) => {

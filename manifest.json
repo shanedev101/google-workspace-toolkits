@@ -3,15 +3,7 @@
   "name": "Workspace Toolkit for Google",
   "version": "1.0.1",
   "description": "Workspace Toolkit for Google - Markdown preview and privacy tools.",
-  "permissions": [
-    "storage",
-    "declarativeNetRequest",
-    "sidePanel",
-    "scripting",
-    "tabs",
-    "clipboardRead",
-    "clipboardWrite"
-  ],
+  "permissions": ["storage", "sidePanel", "scripting", "tabs", "clipboardRead", "clipboardWrite"],
   "optional_host_permissions": [
     "https://drive.google.com/*",
     "https://drive.usercontent.google.com/*",
