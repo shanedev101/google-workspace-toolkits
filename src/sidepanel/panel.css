@@ -1,0 +1,172 @@
+/* Page layout of the side panel. Colours and spacing come from saduo-tokens.css. */
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-075);
+  padding: var(--space-100) var(--space-200);
+  background: var(--header-bg);
+  color: var(--header-text);
+}
+
+.top-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.top h1 {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semibold);
+}
+
+.by {
+  margin-left: auto;
+  color: var(--header-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+}
+
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs button {
+  min-height: 40px;
+  padding: var(--space-075) var(--space-050);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition: color var(--dur-color) var(--ease);
+}
+
+.tabs button:hover {
+  color: var(--heading);
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--heading);
+  border-bottom-color: var(--heading);
+  font-weight: var(--fw-semibold);
+}
+
+main {
+  flex: 1;
+  padding: var(--space-200);
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-100);
+}
+
+#file-current,
+#file-empty,
+#recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-100);
+}
+
+#recent {
+  margin-top: var(--space-200);
+}
+
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h2 {
+  color: var(--heading);
+  font-size: var(--fs-h4);
+  line-height: var(--lh-h4);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+h3 {
+  color: var(--heading);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semibold);
+}
+
+.eyebrow,
+.status {
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-medium);
+}
+
+.eyebrow {
+  margin-bottom: calc(-1 * var(--space-075));
+}
+
+.muted {
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#write-preview {
+  max-height: 60vh;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-075);
+  padding: var(--space-100) var(--space-200);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}

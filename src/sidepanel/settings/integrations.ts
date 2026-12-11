@@ -1,5 +1,4 @@
-import './sidepanel.css';
-
+/** Turns the on-page buttons on and off, asking Chrome for each site only when needed. */
 interface SectionConfig {
   checkboxId: string;
   origins: string[];
@@ -106,85 +105,7 @@ const notifyTabsOfStateChange = async (key: string, enabled: boolean) => {
   }
 };
 
-document.addEventListener('DOMContentLoaded', async () => {
-  const themeSelect = document.getElementById('md-theme') as HTMLSelectElement;
-  const sheetsPositionSelect = document.getElementById('sheets-btn-position') as HTMLSelectElement;
-  const drivePositionSelect = document.getElementById('drive-btn-position') as HTMLSelectElement;
-  // Inject version from manifest into footer
-  const versionEl = document.getElementById('app-version');
-  if (versionEl) {
-    const manifest = chrome.runtime.getManifest();
-    versionEl.textContent = `v${manifest.version}`;
-  }
-
-  const mdState = await chrome.storage.local.get([
-    'themeMode',
-    'sheetsBtnPosition',
-    'driveBtnPosition',
-    'sectionOrder',
-    'sectionStates',
-  ]);
-  if (mdState.themeMode) {
-    themeSelect.value = mdState.themeMode;
-  }
-  if (mdState.sheetsBtnPosition) {
-    sheetsPositionSelect.value = mdState.sheetsBtnPosition;
-  }
-  if (mdState.driveBtnPosition) {
-    drivePositionSelect.value = mdState.driveBtnPosition;
-  }
-
-  // Restore saved accordion open/closed states
-  const accordions = document.querySelectorAll('details.accordion');
-  accordions.forEach((acc) => {
-    const accordion = acc as HTMLDetailsElement;
-    const id = accordion.getAttribute('data-id');
-    if (id && mdState.sectionStates && mdState.sectionStates[id] !== undefined) {
-      accordion.open = mdState.sectionStates[id];
-    }
-  });
-
-  // Bind toggle listener to save accordion states
-  accordions.forEach((acc) => {
-    const accordion = acc as HTMLDetailsElement;
-    accordion.addEventListener('toggle', async () => {
-      const id = accordion.getAttribute('data-id');
-      if (!id) return;
-
-      const res = await chrome.storage.local.get(['sectionStates']);
-      const sectionStates = res.sectionStates || {};
-      sectionStates[id] = accordion.open;
-      await chrome.storage.local.set({ sectionStates });
-    });
-  });
-
-  // Restore saved section order
-  const draggableContainer = document.getElementById('draggable-container') as HTMLElement;
-  if (draggableContainer && mdState.sectionOrder) {
-    mdState.sectionOrder.forEach((id: string) => {
-      const el = draggableContainer.querySelector(`[data-id="${id}"]`);
-      if (el) {
-        draggableContainer.appendChild(el);
-      }
-    });
-  }
-
-  themeSelect.addEventListener('change', async (e) => {
-    const theme = (e.target as HTMLSelectElement).value;
-    await chrome.storage.local.set({ themeMode: theme });
-  });
-
-  sheetsPositionSelect.addEventListener('change', async (e) => {
-    const pos = (e.target as HTMLSelectElement).value;
-    await chrome.storage.local.set({ sheetsBtnPosition: pos });
-  });
-
-  drivePositionSelect.addEventListener('change', async (e) => {
-    const pos = (e.target as HTMLSelectElement).value;
-    await chrome.storage.local.set({ driveBtnPosition: pos });
-  });
-
-  // Handle Dynamic Permissions and Content Script Registrations
+export async function setupIntegrations(): Promise<void> {
   for (const [key, config] of Object.entries(SECTIONS)) {
     const checkbox = document.getElementById(config.checkboxId) as HTMLInputElement;
     if (!checkbox) continue;
@@ -265,59 +186,4 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
   }
-
-  // Handle Drag and Drop for Section Reordering
-  if (draggableContainer) {
-    const draggableAccordions = draggableContainer.querySelectorAll('.accordion');
-    let dragOccurred = false;
-
-    draggableAccordions.forEach((acc) => {
-      const accordion = acc as HTMLElement;
-
-      accordion.addEventListener('dragstart', () => {
-        dragOccurred = false;
-        accordion.classList.add('dragging');
-      });
-
-      accordion.addEventListener('drag', () => {
-        dragOccurred = true;
-      });
-
-      accordion.addEventListener('dragend', async () => {
-        accordion.classList.remove('dragging');
-
-        // Save new order to storage
-        const currentAccordions = [...draggableContainer.querySelectorAll('.accordion')];
-        const order = currentAccordions.map((el) => el.getAttribute('data-id'));
-        await chrome.storage.local.set({ sectionOrder: order });
-      });
-
-      // Prevent details summary toggle if we just finished dragging
-      const summary = accordion.querySelector('summary');
-      if (summary) {
-        summary.addEventListener('click', (e) => {
-          if (dragOccurred) {
-            e.preventDefault();
-            dragOccurred = false;
-          }
-        });
-      }
-    });
-
-    draggableContainer.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      const draggingElement = draggableContainer.querySelector('.dragging') as HTMLElement;
-      if (!draggingElement) return;
-
-      const siblings = [
-        ...draggableContainer.querySelectorAll('.accordion:not(.dragging)'),
-      ] as HTMLElement[];
-      const nextSibling = siblings.find((sibling) => {
-        const box = sibling.getBoundingClientRect();
-        return e.clientY <= box.top + box.height / 2;
-      });
-
-      draggableContainer.insertBefore(draggingElement, nextSibling || null);
-    });
-  }
-});
+}
