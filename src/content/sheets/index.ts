@@ -1,3 +1,4 @@
+import { label, tr } from '../shared/strings';
 import { createShadowContainer } from '../shared/shadow-ui';
 import { renderMarkdown } from '../../renderer/markdown';
 import { renderDiagrams } from '../../renderer/diagram';
@@ -8,12 +9,23 @@ import {
   injectGlobalButtonStyles,
   isContextValid,
 } from '../shared/utils';
+import { closeOnEscape } from '../shared/escape';
+import { createAutoPreview, watchAutoPreview } from '../shared/auto-preview';
+import { looksLikeMarkdown, stripFence } from '../shared/markdown-detect';
 
 let isDark = false;
 getThemePreference((dark) => {
   isDark = dark;
   updateTheme();
   injectGlobalButtonStyles(isDark);
+});
+
+let autoOn = false;
+const autoPreview = createAutoPreview(() => isDark);
+watchAutoPreview((on) => {
+  autoOn = on;
+  if (!on) autoPreview.hide();
+  if (window.mdSheetsActive) handleSheetsCellSelection();
 });
 
 function updateTheme() {
@@ -62,6 +74,13 @@ function handleSheetsCellSelection() {
   if (!formulaInput) return;
 
   const cellText = getFormulaBarText(formulaInput);
+  if (autoOn && looksLikeMarkdown(cellText)) {
+    removeSheetsPreviewButton();
+    autoPreview.show(stripFence(cellText));
+    return;
+  }
+  autoPreview.hide();
+
   if (!cellText.trim()) {
     removeSheetsPreviewButton();
     return;
@@ -71,7 +90,7 @@ function handleSheetsCellSelection() {
   const isExplicit = /^```(?:markdown|md|math)?\s*[\s\S]*?\s*```$/i.test(cellText.trim());
 
   // Basic check to see if the cell contains Markdown content
-  const looksLikeMarkdown =
+  const mightBeMarkdown =
     isExplicit ||
     cellText.includes('#') ||
     cellText.includes('`') ||
@@ -81,7 +100,7 @@ function handleSheetsCellSelection() {
     cellText.startsWith('- ') ||
     cellText.startsWith('* ');
 
-  if ((isExplicit || looksLikeMarkdown) && cellText.trim().length > 3) {
+  if (mightBeMarkdown && cellText.trim().length > 3) {
     injectSheetsPreviewButton(cellText);
   } else {
     removeSheetsPreviewButton();
@@ -97,7 +116,7 @@ function injectSheetsPreviewButton(cellText: string) {
   const btn = document.createElement('button');
   btn.id = 'md-sheets-preview-btn';
   btn.className = 'glass-overlay-button';
-  btn.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> Markdown Cell`;
+  btn.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> ${label('markdownCell')}`;
 
   btn.style.position = 'fixed';
   btn.style.zIndex = '999999999';
@@ -195,7 +214,7 @@ function openSheetsMarkdownModal(markdownText: string) {
   title.style.display = 'flex';
   title.style.alignItems = 'center';
   title.style.gap = '8px';
-  title.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 18px; height: 18px;" /><span style="font-weight: bold; color: var(--text-primary);">Markdown Cell Render</span>`;
+  title.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 18px; height: 18px;" /><span style="font-weight: bold; color: var(--text-primary);">${label('cellTitle')}</span>`;
 
   const closeBtn = document.createElement('button');
   closeBtn.innerText = '✕';
@@ -225,7 +244,7 @@ function openSheetsMarkdownModal(markdownText: string) {
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
         <div>
-          <div style="font-weight: 600; margin-bottom: 4px;">Markdown Rendering Error</div>
+          <div style="font-weight: 600; margin-bottom: 4px;">${tr('renderError')}</div>
           <div style="font-size: 13px; font-family: monospace; opacity: 0.9;">${errMessage}</div>
         </div>
       </div>
@@ -246,6 +265,7 @@ function openSheetsMarkdownModal(markdownText: string) {
   });
 
   document.body.appendChild(container);
+  closeOnEscape(container, closeSheetsMarkdownModal);
 
   // Sync themes
   updateTheme();
@@ -261,9 +281,9 @@ function closeSheetsMarkdownModal() {
 
 // Watch sheets cell selection and edits with dynamic toggle support.
 if (window.isMdSheetsContextValid && window.isMdSheetsContextValid()) {
-  console.log('Workspace Toolkit for Google Sheets: Valid instance already running.');
+  console.log('Kitpane Sheets: Valid instance already running.');
 } else {
-  console.log('Workspace Toolkit for Google Sheets: Initializing...');
+  console.log('Kitpane Sheets: Initializing...');
   // Clean up old UI elements
   removeSheetsPreviewButton();
   closeSheetsMarkdownModal();
@@ -314,6 +334,7 @@ if (window.isMdSheetsContextValid && window.isMdSheetsContextValid()) {
     }
     removeSheetsPreviewButton();
     closeSheetsMarkdownModal();
+    autoPreview.hide();
   };
 
   chrome.runtime.onMessage.addListener((message) => {
@@ -332,4 +353,4 @@ if (window.isMdSheetsContextValid && window.isMdSheetsContextValid()) {
   startObserving();
 }
 
-console.log('Workspace Toolkit for Google Sheets Content Script Loaded Successfully.');
+console.log('Kitpane Sheets Content Script Loaded Successfully.');

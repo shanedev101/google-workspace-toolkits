@@ -1,13 +1,14 @@
 {
   "name": "google-ws-toolkits",
-  "version": "1.0.0",
-  "description": "Workspace Toolkit for Google - Markdown preview and privacy tools.",
+  "version": "2.0.0",
+  "description": "Kitpane - Toolkit for Google Drive, Docs & Sheets.",
   "type": "module",
   "scripts": {
     "dev": "vite build --watch",
     "build": "tsc && node scripts/build.js",
     "pack": "node scripts/pack.js",
     "lint": "eslint src --ext .ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
     "format": "prettier --write \"src/**/*.{ts,css}\" \"scripts/**/*.js\" \"sidepanel.html\" \"*.json\" \"*.md\""
   },
   "keywords": [
@@ -20,7 +21,7 @@
     "katex"
   ],
   "author": "shanedev101",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=22.0.0"
   },

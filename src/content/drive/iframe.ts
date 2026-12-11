@@ -1,7 +1,4 @@
-console.log(
-  '[Workspace Toolkit for Google Iframe] Script injected. Frame URL:',
-  window.location.href
-);
+console.log('[Kitpane Iframe] Script injected. Frame URL:', window.location.href);
 
 const isIframe = window !== window.parent;
 
@@ -32,10 +29,7 @@ const sendTextToParent = () => {
   if (textContainer) {
     const text = textContainer.innerText || textContainer.textContent || '';
     if (text) {
-      console.log(
-        '[Workspace Toolkit for Google Iframe] Text found! Sending to parent. Length:',
-        text.length
-      );
+      console.log('[Kitpane Iframe] Text found! Sending to parent. Length:', text.length);
       window.parent.postMessage({ type: 'WORKSPACE_TOOLKIT_FOR_GOOGLE_RAW_TEXT', text }, '*');
     }
   }

@@ -1,13 +1,27 @@
+import { label, tr } from '../shared/strings';
 import { createShadowContainer } from '../shared/shadow-ui';
 import { renderMarkdown } from '../../renderer/markdown';
 import { renderDiagrams } from '../../renderer/diagram';
 import { getThemePreference, injectGlobalButtonStyles, isContextValid } from '../shared/utils';
+import { closeOnEscape } from '../shared/escape';
+import { placeIndicator } from './placement';
+import { getSelectedDocsText, isMarkdownSelection } from './selection';
+import { AUTO_CARD_ID, createAutoPreview, watchAutoPreview } from '../shared/auto-preview';
+import { looksLikeMarkdown, stripFence } from '../shared/markdown-detect';
 
 let isDark = false;
 getThemePreference((dark) => {
   isDark = dark;
   updateTheme();
   injectGlobalButtonStyles(isDark);
+});
+
+let autoOn = false;
+let hintShown = false;
+const autoPreview = createAutoPreview(() => isDark);
+watchAutoPreview((on) => {
+  autoOn = on;
+  if (!on) autoPreview.hide();
 });
 
 function updateTheme() {
@@ -20,77 +34,6 @@ function updateTheme() {
       root.classList.remove('dark');
     }
   }
-}
-
-function isMarkdownSelection(text: string): boolean {
-  if (!text || text.trim().length < 3) return false;
-
-  // Explicitly wrapped blocks are perfectly identified
-  if (/^```(?:markdown|md|math)?\s*[\s\S]*?\s*```$/i.test(text.trim())) {
-    return true;
-  }
-
-  const rules = [
-    /^#+\s+/m, // Headings
-    /^\s*[-*+]\s+/m, // Lists
-    /^\s*\d+\.\s+/m, // Number lists
-    /`[^`]+`/m, // Code inline
-    /```/m, // Code block
-    /\[.+\]\(.+\)/m, // Links
-    /\*\*.+\*\*/m, // Bold
-    /___.+___/m, // Underline/Bold
-    /\$\$.+\$\$/ms, // KaTeX block math
-    /\$[^\s$][^$]*?[^\s$]\$/, // KaTeX inline math
-  ];
-
-  return rules.some((rule) => rule.test(text));
-}
-
-// Helper to get selected text from Google Docs (including hidden event target iframe/textarea selection)
-function getSelectedDocsText(): string {
-  // 1. Try standard window selection
-  let text = window.getSelection()?.toString() || '';
-  if (text.trim()) return text;
-
-  // 2. Try the Google Docs event-target elements (iframe or textarea)
-  const el = document.querySelector('.docs-texteventtarget-iframe, .docs-texteventtarget');
-  if (el) {
-    const tagName = el.tagName.toLowerCase();
-    if (tagName === 'iframe') {
-      const iframe = el as HTMLIFrameElement;
-      if (iframe.contentWindow) {
-        try {
-          text = iframe.contentWindow.document.getSelection()?.toString() || '';
-          if (text.trim()) return text;
-        } catch (_e) {
-          // Intentionally ignored — reading selection from a cross-origin
-          // iframe throws a SecurityError; fall through to the next strategy.
-        }
-      }
-    } else if (tagName === 'textarea') {
-      const textarea = el as HTMLTextAreaElement;
-      try {
-        const start = textarea.selectionStart;
-        const end = textarea.selectionEnd;
-        if (start !== null && end !== null && start !== end) {
-          text = textarea.value.substring(start, end);
-          if (text.trim()) return text;
-        }
-      } catch (_e) {
-        // Intentionally ignored — textarea selection access may fail in
-        // sandboxed contexts; fall through to the next strategy.
-      }
-    }
-  }
-
-  // 3. Fallback: Check docs-clip-shadow div
-  const clipShadow = document.querySelector('.docs-clip-shadow');
-  if (clipShadow) {
-    text = clipShadow.textContent || '';
-    if (text.trim()) return text;
-  }
-
-  return '';
 }
 
 let mouseX = 0;
@@ -120,9 +63,9 @@ document.addEventListener(
 // Setup selection listener with runtime toggle support using capture phase (true)
 // to bypass Google Docs' internal e.stopPropagation() calls on mouse/keyboard events.
 if (window.isMdDocsContextValid && window.isMdDocsContextValid()) {
-  console.log('Workspace Toolkit for Google Docs: Valid instance already running.');
+  console.log('Kitpane Docs: Valid instance already running.');
 } else {
-  console.log('Workspace Toolkit for Google Docs: Initializing...');
+  console.log('Kitpane Docs: Initializing...');
   // Clean up any old indicators/sidebars from a dead script
   const existingIndicator = document.getElementById('md-docs-indicator');
   if (existingIndicator) existingIndicator.remove();
@@ -156,6 +99,9 @@ if (window.isMdDocsContextValid && window.isMdDocsContextValid()) {
       return;
     }
 
+    // Clicking inside the auto preview card must not count as a new selection.
+    if ((e.target as HTMLElement | null)?.id === AUTO_CARD_ID) return;
+
     // Defer check slightly to allow Google Docs event handlers to process selection
     // and populate the hidden selection textarea/iframe.
     if (window.mdDocsActive) {
@@ -169,6 +115,7 @@ if (window.isMdDocsContextValid && window.isMdDocsContextValid()) {
   const cleanup = () => {
     removeFloatingIndicator();
     closeMarkdownSidebar();
+    autoPreview.hide();
   };
 
   chrome.runtime.onMessage.addListener((message) => {
@@ -185,6 +132,18 @@ if (window.isMdDocsContextValid && window.isMdDocsContextValid()) {
 function handleTextSelection(isDragSelection: boolean) {
   // Clear preview indicator if no selection
   const selectedText = getSelectedDocsText();
+
+  if (autoOn && looksLikeMarkdown(selectedText)) {
+    removeFloatingIndicator();
+    autoPreview.show(stripFence(selectedText));
+    return;
+  }
+  autoPreview.hide();
+  // Without screen reader support Docs hides the selected text, so say it once.
+  if (autoOn && isDragSelection && !selectedText.trim() && !hintShown) {
+    hintShown = true;
+    autoPreview.show(tr('screenReaderHint'));
+  }
 
   if (selectedText.trim()) {
     if (isMarkdownSelection(selectedText)) {
@@ -217,7 +176,7 @@ async function extractTextFromGoogleDocsCopy(): Promise<string> {
     try {
       (docsTarget as HTMLIFrameElement).contentWindow?.focus();
     } catch (_e) {
-      // Intentionally ignored — focusing a cross-origin iframe may throw
+      // Intentionally ignored - focusing a cross-origin iframe may throw
       // a SecurityError; copy will still be attempted on the parent document.
     }
   } else {
@@ -272,7 +231,7 @@ async function extractTextFromGoogleDocsCopy(): Promise<string> {
     try {
       prevActiveEl.focus();
     } catch (_e) {
-      // Intentionally ignored — restoring focus on a detached or restricted
+      // Intentionally ignored - restoring focus on a detached or restricted
       // element may throw; this is best-effort only.
     }
   }
@@ -286,28 +245,27 @@ function showFloatingIndicator(selectedText: string) {
   const indicator = document.createElement('button');
   indicator.id = 'md-docs-indicator';
   indicator.className = 'glass-overlay-button';
-  indicator.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> Preview Markdown`;
+  indicator.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> ${label('previewMarkdown')}`;
   indicator.style.position = 'fixed';
   indicator.style.zIndex = '999999';
 
-  // Position near mouse coordinates if available, otherwise find kix cursor, or fallback to center top
-  let top = mouseY - 45;
-  let left = mouseX - 80;
+  // Sit below the selection: at the mouse, or at the text cursor for keyboard selection.
+  let pointer = { x: mouseX, y: mouseY };
+  let lowestY = Math.max(mouseY, startY);
+  let highestY = Math.min(mouseY, startY || mouseY);
 
   if (mouseX === 0 && mouseY === 0) {
-    const caret = document.querySelector('.kix-cursor, .kix-active-cursor-caret') as HTMLElement;
-    if (caret) {
-      const rect = caret.getBoundingClientRect();
-      top = rect.top - 45;
-      left = rect.left - 80;
-    } else {
-      top = 100;
-      left = window.innerWidth / 2 - 80;
-    }
+    const caret = document.querySelector('.kix-cursor, .kix-active-cursor-caret');
+    const rect = caret?.getBoundingClientRect();
+    pointer = { x: rect?.left ?? window.innerWidth / 2, y: rect?.bottom ?? 80 };
+    lowestY = pointer.y;
+    highestY = rect?.top ?? pointer.y;
   }
 
-  indicator.style.top = `${Math.max(10, top)}px`;
-  indicator.style.left = `${Math.max(10, Math.min(window.innerWidth - 180, left))}px`;
+  const view = { width: window.innerWidth, height: window.innerHeight };
+  const { top, left } = placeIndicator(pointer, lowestY, highestY, view);
+  indicator.style.top = `${top}px`;
+  indicator.style.left = `${left}px`;
 
   document.body.appendChild(indicator);
 
@@ -362,7 +320,7 @@ function openMarkdownSidebar(markdownText: string) {
   title.style.display = 'flex';
   title.style.alignItems = 'center';
   title.style.gap = '8px';
-  title.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 18px; height: 18px;" /><span style="font-weight: bold; font-size: 14px; color: var(--text-primary);">Markdown Selection Preview</span>`;
+  title.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 18px; height: 18px;" /><span style="font-weight: bold; font-size: 14px; color: var(--text-primary);">${label('selectionTitle')}</span>`;
 
   const closeBtn = document.createElement('button');
   closeBtn.innerText = '✕';
@@ -391,27 +349,27 @@ function openMarkdownSidebar(markdownText: string) {
             <line x1="12" y1="8" x2="12.01" y2="8"></line>
           </svg>
           <div>
-            <div style="font-weight: 600; margin-bottom: 2px;">Google Docs Setup Required</div>
-            <div style="font-size: 13px; opacity: 0.9;">One-time configuration needed to preview selections.</div>
+            <div style="font-weight: 600; margin-bottom: 2px;">${tr('setupTitle')}</div>
+            <div style="font-size: 13px; opacity: 0.9;">${tr('setupSubtitle')}</div>
           </div>
         </div>
         
         <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
-          Google Docs uses custom Canvas rendering, which blocks normal extensions from reading highlighted text. Turning on <strong>Screen Reader support</strong> forces Docs to expose text selections to the browser.
+          ${tr('setupBody')}
         </p>
 
         <div style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
-          <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 600;">Enable Screen Reader Support:</h4>
+          <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 600;">${tr('setupHeading')}</h4>
           <ol style="margin: 0; padding-left: 20px; font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
-            <li>Go to <strong>Tools</strong> in the top menu.</li>
-            <li>Select <strong>Accessibility settings</strong>.</li>
-            <li>Check <strong>"Turn on screen reader support"</strong>.</li>
-            <li>Click <strong>OK</strong>.</li>
+            <li>${tr('setupStep1')}</li>
+            <li>${tr('setupStep2')}</li>
+            <li>${tr('setupStep3')}</li>
+            <li>${tr('setupStep4')}</li>
           </ol>
         </div>
         
-        <p style="font-size: 12px; color: var(--text-muted); font-style: italic; margin: 0;">
-          Note: This is a secure Google Docs account-wide setting. You only need to do this once.
+        <p style="font-size: 12px; color: var(--text-muted); margin: 0;">
+          ${tr('setupNote')}
         </p>
       </div>
     `;
@@ -428,7 +386,7 @@ function openMarkdownSidebar(markdownText: string) {
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
           <div>
-            <div style="font-weight: 600; margin-bottom: 4px;">Markdown Rendering Error</div>
+            <div style="font-weight: 600; margin-bottom: 4px;">${tr('renderError')}</div>
             <div style="font-size: 13px; font-family: monospace; opacity: 0.9;">${errMessage}</div>
           </div>
         </div>
@@ -440,6 +398,7 @@ function openMarkdownSidebar(markdownText: string) {
   shadowRoot.appendChild(previewBody);
 
   document.body.appendChild(container);
+  closeOnEscape(container, closeMarkdownSidebar);
 
   // Apply initial theme classes.
   updateTheme();
@@ -465,4 +424,4 @@ function closeMarkdownSidebar() {
   }
 }
 
-console.log('Workspace Toolkit for Google Docs Content Script Loaded Successfully.');
+console.log('Kitpane Docs Content Script Loaded Successfully.');

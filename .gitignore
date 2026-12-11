@@ -8,3 +8,6 @@ dist/
 # OS Specific Files
 .DS_Store
 Thumbs.db
+
+# Clips are rebuilt with node studio/release/v2.0.0/video.mjs
+studio/release/*/*/video/

@@ -5,9 +5,9 @@
  * asynchronously by `diagram.ts` after this function returns.
  */
 import MarkdownIt from 'markdown-it';
-// @ts-expect-error — markdown-it-emoji has no TypeScript declarations.
+// @ts-expect-error - markdown-it-emoji has no TypeScript declarations.
 import { full as emoji } from 'markdown-it-emoji';
-// @ts-expect-error — markdown-it-task-lists has no TypeScript declarations.
+// @ts-expect-error - markdown-it-task-lists has no TypeScript declarations.
 import taskLists from 'markdown-it-task-lists';
 
 import { highlight } from './syntax';

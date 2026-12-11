@@ -1,8 +1,8 @@
 # Privacy Policy
 
-Last updated: May 26, 2026
+Last updated: December 11, 2026
 
-Workspace Toolkit for Google is a browser extension built by **shanedev101**.
+Kitpane is a browser extension built by **shanedev101**.
 
 ## Data collection
 
@@ -10,15 +10,15 @@ This extension collects no data. It does not send your documents, spreadsheet co
 
 ## Local storage
 
-The extension uses Chrome's `storage` API to save your preferences (theme, toggle states, integration settings) locally on your device. This data stays on your machine and is never transmitted anywhere.
+The extension uses Chrome's `storage` API to save your preferences, the draft in the Write tab and a list of up to six recently opened Google files (name and link) on your device. This data stays on your machine and is never transmitted anywhere. The list can be cleared from the side panel.
 
 ## Network access
 
-The extension makes no outbound network requests. All rendering — Markdown parsing, syntax highlighting, math formulas, diagrams — runs entirely inside your browser using bundled libraries.
+The only requests the extension makes are to Google, to read a file you asked it to preview or convert, using your own signed in session and only after you allow access to that site. Nothing is sent anywhere else. All rendering (Markdown, syntax highlighting, math, diagrams) runs inside your browser using bundled libraries.
 
 ## Open source
 
-The full source code is available under the MIT License. You can audit exactly what the extension does.
+The full source code is available under the Apache License 2.0. You can audit exactly what the extension does.
 
 ## Questions
 
