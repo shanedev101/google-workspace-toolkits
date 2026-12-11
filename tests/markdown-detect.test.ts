@@ -14,6 +14,7 @@ test('recognises clear Markdown', () => {
     'Xem [tài liệu](https://example.com)',
     'Chạy `npm test`',
     '```mermaid\npie\n"a": 1\n```',
+    '```mermaid\npie title Chart\n"a": 1\n',
   ];
   for (const sample of samples) assert.equal(looksLikeMarkdown(sample), true, sample);
 });
@@ -30,6 +31,7 @@ test('stays quiet on ordinary cells and text', () => {
     '- 5',
     'a * b * c',
     'user_name_id',
+    '```',
   ];
   for (const sample of samples) assert.equal(looksLikeMarkdown(sample), false, sample);
 });

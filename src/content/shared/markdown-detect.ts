@@ -5,6 +5,7 @@
  */
 const SIGNS = [
   /```[\s\S]*```/, // fenced code
+  /^```[\w-]*[ \t]*\n\s*\S/m, // code block nobody closed, common in a cell
   /^#{1,6}\s+\S/m, // heading
   /^\s*\|?\s*:?-{3,}:?\s*\|[\s|:-]*$/m, // table divider
   /^\s*[-*+]\s+\[[ xX]\]\s/m, // task list

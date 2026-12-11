@@ -39,6 +39,9 @@ export async function renderDiagrams(
     theme: isDarkMode ? 'dark' : 'default',
     themeVariables: isDarkMode ? darkVariables : {},
     securityLevel: 'strict',
+    // HTML labels take the page's line height and get cut off, SVG text does not.
+    htmlLabels: false,
+    flowchart: { htmlLabels: false },
     logLevel: 'fatal',
   });
 
@@ -56,8 +59,8 @@ export async function renderDiagrams(
 
     preElement.replaceWith(chartDiv);
 
+    const uniqueId = `mermaid-svg-${Date.now()}-${i}`;
     try {
-      const uniqueId = `mermaid-svg-${Date.now()}-${i}`;
       const { svg } = await mermaid.render(uniqueId, rawCode);
       chartDiv.innerHTML = svg;
       // A pie stretches to the full width and gets huge. Other diagrams keep
@@ -65,6 +68,8 @@ export async function renderDiagrams(
       const chart = chartDiv.querySelector('svg');
       if (chart && rawCode.trim().startsWith('pie')) chart.style.maxHeight = '360px';
     } catch (err) {
+      // Mermaid leaves its scratch element on the page when drawing fails.
+      document.getElementById(`d${uniqueId}`)?.remove();
       const errMessage = err instanceof Error ? err.message : String(err);
       chartDiv.innerHTML = `
         <div class="mermaid-error" style="
