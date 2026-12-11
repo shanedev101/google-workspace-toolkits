@@ -39,22 +39,7 @@ A toolkit for Google Drive, Docs and Sheets: links, tables, Markdown #googleshee
 
 ## YouTube
 
-Video: `video/kitpane-16x9.mp4`. Thumbnail: `images/thumbnail-youtube-1280x720.png`.
-
-Title:
-
-```text
-Kitpane: a toolkit for Google Drive, Docs and Sheets
-```
-
-Description:
-
-```text
-Kitpane is a free Chrome extension that adds a toolkit beside Google Drive, Docs and Sheets: links and downloads, table conversion, Markdown with LaTeX math and Mermaid diagrams, and a writer that pastes into Docs.
-
-Install: LINK
-Source: https://github.com/shanedev101/google-workspace-toolkits
-```
+See [../YOUTUBE.md](../YOUTUBE.md).
 
 ## Product Hunt
 

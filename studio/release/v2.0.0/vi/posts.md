@@ -39,22 +39,7 @@ Bộ công cụ cho Google Drive, Docs, Sheets: lấy link, đổi bảng, xem M
 
 ## YouTube
 
-Video: `video/kitpane-16x9.mp4`. Thumbnail: `images/thumbnail-youtube-1280x720.png`.
-
-Tiêu đề:
-
-```text
-Kitpane: bộ công cụ cho Google Drive, Docs và Sheets
-```
-
-Mô tả:
-
-```text
-Kitpane là tiện ích Chrome miễn phí, thêm một bảng công cụ bên cạnh Google Drive, Docs và Sheets: lấy link và tải tệp, đổi định dạng bảng, xem Markdown, công thức LaTeX, sơ đồ Mermaid, và soạn Markdown dán vào Docs.
-
-Cài đặt: LINK
-Mã nguồn: https://github.com/shanedev101/google-workspace-toolkits
-```
+Xem [../YOUTUBE.md](../YOUTUBE.md).
 
 ## Gửi đồng nghiệp
 

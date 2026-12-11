@@ -1,6 +1,6 @@
 # Phát hành Kitpane 2.0.0
 
-Làm theo [RELEASE_GUIDE.md](RELEASE_GUIDE.md) từ trên xuống. Hai bảng dưới cho biết mỗi thị trường dùng file nào.
+Làm theo [RELEASE_GUIDE.md](RELEASE_GUIDE.md) để đăng store và [YOUTUBE.md](YOUTUBE.md) để đăng video. Hai bảng dưới cho biết mỗi thị trường dùng file nào.
 
 ## Bảng tiếng Việt (VI)
 

@@ -27,7 +27,7 @@ Mở https://chrome.google.com/webstore/devconsole, bấm **New item** (hoặc m
 | Screenshots | 5 ảnh trong `studio/brand/store/en/` (tiếng Việt: thư mục `vi/`) |
 | Small promo tile | `studio/brand/store/en/promo-tile.png` |
 | Marquee promo tile | `studio/brand/store/en/marquee.png` |
-| Global promo video | link YouTube của clip ngang tiếng Anh (có thể để trống) |
+| Global promo video | link YouTube của clip ngang tiếng Anh, cách đăng ở [YOUTUBE.md](YOUTUBE.md) (có thể để trống) |
 | Homepage URL | `https://github.com/shanedev101/google-workspace-toolkits` |
 | Support URL | `https://github.com/shanedev101/google-workspace-toolkits/issues` |
 | Mature content | tắt |
