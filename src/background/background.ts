@@ -1,5 +1,5 @@
 /**
- * Background service worker for Workspace Toolkit for Google.
+ * Background service worker for Kitpane.
  *
  * Responsibilities:
  * - Opens the side panel when the extension icon is clicked.
@@ -8,9 +8,10 @@
  * - Downloads Drive files for the Markdown preview.
  */
 import { fetchDriveFile } from './driveFile';
+import { loadSectionStates, SECTION_KEYS, SECTIONS } from '../shared/sections';
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('Workspace Toolkit for Google Chrome Extension Installed.');
+  console.log('Kitpane Chrome Extension Installed.');
 
   // Set default settings
   chrome.storage.local.get(['themeMode'], (result: { themeMode?: string }) => {
@@ -34,88 +35,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 
-// Sync registered content scripts on background startup
+// Sync registered content scripts on background startup. Chrome drops them on every update.
 async function syncContentScriptRegistrations() {
-  const SECTIONS = {
-    docs: {
-      origins: ['https://docs.google.com/document/*'],
-      scripts: [
-        {
-          id: 'content-docs',
-          js: ['content-docs.js'],
-          matches: ['https://docs.google.com/document/*'],
-          runAt: 'document_end',
-        },
-      ],
-    },
-    sheets: {
-      origins: ['https://docs.google.com/spreadsheets/*'],
-      scripts: [
-        {
-          id: 'content-sheets',
-          js: ['content-sheets.js'],
-          matches: ['https://docs.google.com/spreadsheets/*'],
-          runAt: 'document_end',
-        },
-      ],
-    },
-    drive: {
-      origins: [
-        'https://drive.google.com/*',
-        'https://drive.usercontent.google.com/*',
-        'https://*.googleusercontent.com/*',
-        'https://docs.google.com/*',
-      ],
-      scripts: [
-        {
-          id: 'content-drive',
-          js: ['content-drive.js'],
-          matches: ['https://drive.google.com/*'],
-          runAt: 'document_end',
-        },
-        {
-          id: 'content-drive-iframe',
-          js: ['content-drive-iframe.js'],
-          matches: [
-            'https://drive.google.com/*',
-            'https://docs.google.com/*',
-            'https://*.googleusercontent.com/*',
-          ],
-          allFrames: true,
-          runAt: 'document_end',
-        },
-      ],
-    },
-  };
-
-  for (const [key, config] of Object.entries(SECTIONS)) {
+  const states = await loadSectionStates();
+  for (const key of SECTION_KEYS) {
+    const { scripts } = SECTIONS[key];
     try {
-      const hasPermission = await chrome.permissions.contains({
-        origins: config.origins,
-      });
-
-      const scriptIds = config.scripts.map((s) => s.id);
-
-      if (hasPermission) {
-        // Unregister first to avoid duplicates
-        try {
-          await chrome.scripting.unregisterContentScripts({ ids: scriptIds });
-        } catch (e) {
-          // Ignore
-        }
-        // Register script
-        await chrome.scripting.registerContentScripts(
-          config.scripts as chrome.scripting.RegisteredContentScript[]
-        );
-        console.log(`[Background] Registered content scripts for ${key}`);
-      } else {
-        // Unregister script if permission is not granted
-        try {
-          await chrome.scripting.unregisterContentScripts({ ids: scriptIds });
-        } catch (e) {
-          // Ignore
-        }
-      }
+      const ids = scripts.map((script) => script.id);
+      await chrome.scripting.unregisterContentScripts({ ids }).catch(() => {});
+      if (states[key]) await chrome.scripting.registerContentScripts(scripts);
     } catch (err) {
       console.error(`[Background] Failed to sync scripts for ${key}:`, err);
     }

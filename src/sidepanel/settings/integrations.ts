@@ -1,188 +1,88 @@
 /** Turns the on-page buttons on and off, asking Chrome for each site only when needed. */
-interface SectionConfig {
-  checkboxId: string;
-  origins: string[];
-  scripts: chrome.scripting.RegisteredContentScript[];
-}
+import {
+  loadSectionStates,
+  originsToRemove,
+  SECTION_KEYS,
+  SECTIONS,
+  type SectionKey,
+} from '../../shared/sections';
 
-const SECTIONS: Record<string, SectionConfig> = {
-  docs: {
-    checkboxId: 'docs-enabled',
-    origins: ['https://docs.google.com/document/*'],
-    scripts: [
-      {
-        id: 'content-docs',
-        js: ['content-docs.js'],
-        matches: ['https://docs.google.com/document/*'],
-        runAt: 'document_end',
-      },
-    ],
-  },
-  sheets: {
-    checkboxId: 'sheets-enabled',
-    origins: ['https://docs.google.com/spreadsheets/*'],
-    scripts: [
-      {
-        id: 'content-sheets',
-        js: ['content-sheets.js'],
-        matches: ['https://docs.google.com/spreadsheets/*'],
-        runAt: 'document_end',
-      },
-    ],
-  },
-  drive: {
-    checkboxId: 'drive-enabled',
-    origins: [
-      'https://drive.google.com/*',
-      'https://drive.usercontent.google.com/*',
-      'https://*.googleusercontent.com/*',
-      'https://docs.google.com/*',
-    ],
-    scripts: [
-      {
-        id: 'content-drive',
-        js: ['content-drive.js'],
-        matches: ['https://drive.google.com/*'],
-        runAt: 'document_end',
-      },
-      {
-        id: 'content-drive-iframe',
-        js: ['content-drive-iframe.js'],
-        matches: [
-          'https://drive.google.com/*',
-          'https://docs.google.com/*',
-          'https://*.googleusercontent.com/*',
-        ],
-        allFrames: true,
-        runAt: 'document_end',
-      },
-    ],
-  },
-};
+const matches = (url: string, patterns: string[]) =>
+  patterns.some((pattern) => new RegExp('^' + pattern.replace(/\*/g, '.*')).test(url));
 
-const notifyTabsOfStateChange = async (key: string, enabled: boolean) => {
-  const config = SECTIONS[key];
-  const tabs = await chrome.tabs.query({});
-  for (const tab of tabs) {
-    if (tab.id && tab.url) {
-      // Check if tab URL matches the section origins
-      const isMatch = config.origins.some((origin) => {
-        const regex = new RegExp('^' + origin.replace(/\*/g, '.*'));
-        return regex.test(tab.url!);
+/** Tells open tabs about the change, and injects the scripts into tabs opened before it. */
+async function notifyTabs(key: SectionKey, enabled: boolean): Promise<void> {
+  const { origins, scripts } = SECTIONS[key];
+  for (const tab of await chrome.tabs.query({})) {
+    if (!tab.id || !tab.url || !matches(tab.url, origins)) continue;
+    try {
+      await chrome.tabs.sendMessage(tab.id, {
+        type: 'INTEGRATION_STATE_CHANGE',
+        section: key,
+        enabled,
       });
-      if (isMatch) {
-        try {
-          // Try sending message first
-          await chrome.tabs.sendMessage(tab.id, {
-            type: 'INTEGRATION_STATE_CHANGE',
-            section: key,
-            enabled,
-          });
-        } catch (e) {
-          // If message fails (meaning script not injected yet), and we are enabling, inject it!
-          if (enabled) {
-            for (const script of config.scripts) {
-              if (script.js) {
-                for (const jsFile of script.js) {
-                  try {
-                    await chrome.scripting.executeScript({
-                      target: {
-                        tabId: tab.id,
-                        allFrames: script.allFrames || false,
-                      },
-                      files: [jsFile],
-                    });
-                  } catch (err) {
-                    console.error(`Failed dynamic injection into tab ${tab.id}:`, err);
-                  }
-                }
-              }
-            }
-          }
-        }
+    } catch {
+      // No script in the tab yet.
+      if (!enabled) continue;
+      for (const script of scripts) {
+        if (!matches(tab.url, script.matches || [])) continue;
+        await chrome.scripting
+          .executeScript({
+            target: { tabId: tab.id, allFrames: script.allFrames || false },
+            files: script.js || [],
+          })
+          .catch((error) => console.warn(`Could not add scripts to tab ${tab.id}:`, error));
       }
     }
   }
-};
+}
+
+async function save(key: SectionKey, enabled: boolean): Promise<void> {
+  const states = await loadSectionStates();
+  await chrome.storage.local.set({ pageSections: { ...states, [key]: enabled } });
+}
+
+async function enable(key: SectionKey): Promise<void> {
+  const { scripts } = SECTIONS[key];
+  await save(key, true);
+  const ids = scripts.map((script) => script.id);
+  await chrome.scripting.unregisterContentScripts({ ids }).catch(() => {});
+  await chrome.scripting.registerContentScripts(scripts);
+  await notifyTabs(key, true);
+}
+
+async function disable(key: SectionKey): Promise<void> {
+  await save(key, false);
+  await notifyTabs(key, false);
+  const ids = SECTIONS[key].scripts.map((script) => script.id);
+  await chrome.scripting.unregisterContentScripts({ ids }).catch(() => {});
+  const origins = originsToRemove(key, await loadSectionStates());
+  // Chrome refuses when another granted site still covers this one, which is fine.
+  await chrome.permissions.remove({ origins }).catch(() => {});
+}
 
 export async function setupIntegrations(): Promise<void> {
-  for (const [key, config] of Object.entries(SECTIONS)) {
-    const checkbox = document.getElementById(config.checkboxId) as HTMLInputElement;
+  const states = await loadSectionStates();
+  await chrome.storage.local.set({ pageSections: states });
+
+  for (const key of SECTION_KEYS) {
+    const checkbox = document.getElementById(`${key}-enabled`) as HTMLInputElement | null;
     if (!checkbox) continue;
-
-    // Check if permission is currently granted
-    const hasPermission = await chrome.permissions.contains({
-      origins: config.origins,
-    });
-    checkbox.checked = hasPermission;
-
-    if (hasPermission) {
-      // Sync tab states and inject scripts if integration is already enabled on load/reload
-      notifyTabsOfStateChange(key, true).catch((err) => {
-        console.error(`[Workspace Toolkit for Google] Failed to initialize state for ${key}:`, err);
-      });
+    checkbox.checked = states[key];
+    if (states[key]) {
+      notifyTabs(key, true).catch((error) => console.error(`Could not start ${key}:`, error));
     }
 
-    // Handle toggle action using click to ensure user gesture context is preserved
-    checkbox.addEventListener('click', () => {
-      const checked = checkbox.checked;
-      if (checked) {
-        chrome.permissions.request({ origins: config.origins }, async (granted) => {
-          if (granted) {
-            const scriptIds = config.scripts.map((s) => s.id);
-            try {
-              // Unregister first to avoid duplicates
-              await chrome.scripting.unregisterContentScripts({
-                ids: scriptIds,
-              });
-            } catch (e) {
-              // Ignore
-            }
-            try {
-              await chrome.scripting.registerContentScripts(config.scripts);
-              console.log(`[Workspace Toolkit for Google] Registered scripts for ${key}`);
-
-              // Apply immediately to matching active tabs
-              await notifyTabsOfStateChange(key, true);
-            } catch (error) {
-              console.error(
-                `[Workspace Toolkit for Google] Failed to register scripts for ${key}:`,
-                error
-              );
-              checkbox.checked = false;
-            }
-          } else {
-            checkbox.checked = false;
-          }
-        });
-      } else {
-        (async () => {
-          try {
-            // Apply cleanup immediately to active tabs
-            await notifyTabsOfStateChange(key, false);
-
-            // Unregister content scripts
-            const scriptIds = config.scripts.map((s) => s.id);
-            try {
-              await chrome.scripting.unregisterContentScripts({
-                ids: scriptIds,
-              });
-            } catch (e) {
-              // Ignore
-            }
-            // Revoke permission
-            chrome.permissions.remove({ origins: config.origins }, (removed) => {
-              console.log(
-                `[Workspace Toolkit for Google] Revoked permissions for ${key}: ${removed}`
-              );
-            });
-          } catch (error) {
-            console.error(
-              `[Workspace Toolkit for Google] Failed to disable integration for ${key}:`,
-              error
-            );
-          }
-        })();
+    // A click handler, because Chrome only asks for permission right after a user action.
+    checkbox.addEventListener('click', async () => {
+      try {
+        if (!checkbox.checked) return await disable(key);
+        const granted = await chrome.permissions.request({ origins: SECTIONS[key].origins });
+        if (!granted) checkbox.checked = false;
+        else await enable(key);
+      } catch (error) {
+        console.error(`Could not change ${key}:`, error);
+        checkbox.checked = false;
       }
     });
   }
