@@ -24,12 +24,12 @@ Commit messages should be short and in English, e.g. `feat: add sheets equation 
 
 ## Code standards
 
-- **TypeScript** — avoid `any` where a real type works.
-- **Lint and format** — run `npm run lint` and `npm run format` before committing.
-- **Chrome API guards** — check for runtime errors when using Chrome Storage; validate message payloads before acting on them.
-- **Shadow DOM** — all overlays and sidebars must be rendered inside a Shadow DOM container so the extension styles don't leak into the host page.
-- **Offline rendering** — keep all parsing local (`markdown-it`, `highlight.js`, `katex`). Don't add CDN fetches.
-- **Stable selectors** — prefer `id` attributes and ARIA roles over generated class names, which Google Workspace updates frequently.
+- **TypeScript**: avoid `any` where a real type works.
+- **Lint and format**: run `npm run lint` and `npm run format` before committing.
+- **Chrome API guards**: check for runtime errors when using Chrome Storage; validate message payloads before acting on them.
+- **Shadow DOM**: all overlays and sidebars must be rendered inside a Shadow DOM container so the extension styles don't leak into the host page.
+- **Offline rendering**: keep all parsing local (`markdown-it`, `highlight.js`, `katex`). Don't add CDN fetches.
+- **Stable selectors**: prefer `id` attributes and ARIA roles over generated class names, which Google Workspace updates frequently.
 
 ## Submitting a PR
 

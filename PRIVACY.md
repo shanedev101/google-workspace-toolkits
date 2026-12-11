@@ -2,7 +2,7 @@
 
 Last updated: December 11, 2026
 
-Workspace Toolkit for Google is a browser extension built by **shanedev101**.
+Kitpane is a browser extension built by **shanedev101**.
 
 ## Data collection
 

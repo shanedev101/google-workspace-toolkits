@@ -72,6 +72,7 @@ async function run() {
   fs.copyFileSync(getPath('manifest.json'), getPath('dist/manifest.json'));
   fs.copyFileSync(getPath('LICENSE'), getPath('dist/LICENSE'));
   fs.copyFileSync(getPath('NOTICE'), getPath('dist/NOTICE'));
+  fs.cpSync(getPath('_locales'), getPath('dist/_locales'), { recursive: true });
   if (!fs.existsSync(getPath('dist/assets'))) {
     fs.mkdirSync(getPath('dist/assets'), { recursive: true });
   }

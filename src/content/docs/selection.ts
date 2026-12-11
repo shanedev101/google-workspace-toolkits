@@ -40,7 +40,7 @@ export function getSelectedDocsText(): string {
           text = iframe.contentWindow.document.getSelection()?.toString() || '';
           if (text.trim()) return text;
         } catch (_e) {
-          // Intentionally ignored — reading selection from a cross-origin
+          // Intentionally ignored - reading selection from a cross-origin
           // iframe throws a SecurityError; fall through to the next strategy.
         }
       }
@@ -54,7 +54,7 @@ export function getSelectedDocsText(): string {
           if (text.trim()) return text;
         }
       } catch (_e) {
-        // Intentionally ignored — textarea selection access may fail in
+        // Intentionally ignored - textarea selection access may fail in
         // sandboxed contexts; fall through to the next strategy.
       }
     }

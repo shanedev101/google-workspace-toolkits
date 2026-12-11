@@ -281,9 +281,9 @@ function closeSheetsMarkdownModal() {
 
 // Watch sheets cell selection and edits with dynamic toggle support.
 if (window.isMdSheetsContextValid && window.isMdSheetsContextValid()) {
-  console.log('Workspace Toolkit for Google Sheets: Valid instance already running.');
+  console.log('Kitpane Sheets: Valid instance already running.');
 } else {
-  console.log('Workspace Toolkit for Google Sheets: Initializing...');
+  console.log('Kitpane Sheets: Initializing...');
   // Clean up old UI elements
   removeSheetsPreviewButton();
   closeSheetsMarkdownModal();
@@ -353,4 +353,4 @@ if (window.isMdSheetsContextValid && window.isMdSheetsContextValid()) {
   startObserving();
 }
 
-console.log('Workspace Toolkit for Google Sheets Content Script Loaded Successfully.');
+console.log('Kitpane Sheets Content Script Loaded Successfully.');

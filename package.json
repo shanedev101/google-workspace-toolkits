@@ -1,7 +1,7 @@
 {
   "name": "google-ws-toolkits",
-  "version": "1.0.1",
-  "description": "Workspace Toolkit for Google - Markdown preview and privacy tools.",
+  "version": "2.0.0",
+  "description": "Kitpane - Toolkit for Google Drive, Docs & Sheets.",
   "type": "module",
   "scripts": {
     "dev": "vite build --watch",

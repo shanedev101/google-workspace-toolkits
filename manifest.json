@@ -1,8 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Workspace Toolkit for Google",
-  "version": "1.0.1",
-  "description": "Workspace Toolkit for Google - Markdown preview and privacy tools.",
+  "name": "__MSG_appName__",
+  "short_name": "__MSG_appShortName__",
+  "version": "2.0.0",
+  "description": "__MSG_appDescription__",
+  "default_locale": "en",
   "permissions": ["storage", "sidePanel", "scripting", "tabs", "clipboardRead", "clipboardWrite"],
   "optional_host_permissions": [
     "https://drive.google.com/*",
@@ -13,7 +15,7 @@
     "https://docs.google.com/*"
   ],
   "action": {
-    "default_title": "Workspace Toolkit for Google",
+    "default_title": "__MSG_appShortName__",
     "default_icon": {
       "16": "assets/icon_16.png",
       "48": "assets/icon_48.png",

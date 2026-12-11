@@ -3,7 +3,7 @@
  * content scripts to render extension UI without polluting host page styles.
  */
 
-// @ts-expect-error — Vite's `?inline` CSS import is not typed in TypeScript.
+// @ts-expect-error - Vite's `?inline` CSS import is not typed in TypeScript.
 import markdownStyles from '../../styles/github-markdown.css?inline';
 
 /**

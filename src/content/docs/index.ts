@@ -63,9 +63,9 @@ document.addEventListener(
 // Setup selection listener with runtime toggle support using capture phase (true)
 // to bypass Google Docs' internal e.stopPropagation() calls on mouse/keyboard events.
 if (window.isMdDocsContextValid && window.isMdDocsContextValid()) {
-  console.log('Workspace Toolkit for Google Docs: Valid instance already running.');
+  console.log('Kitpane Docs: Valid instance already running.');
 } else {
-  console.log('Workspace Toolkit for Google Docs: Initializing...');
+  console.log('Kitpane Docs: Initializing...');
   // Clean up any old indicators/sidebars from a dead script
   const existingIndicator = document.getElementById('md-docs-indicator');
   if (existingIndicator) existingIndicator.remove();
@@ -176,7 +176,7 @@ async function extractTextFromGoogleDocsCopy(): Promise<string> {
     try {
       (docsTarget as HTMLIFrameElement).contentWindow?.focus();
     } catch (_e) {
-      // Intentionally ignored — focusing a cross-origin iframe may throw
+      // Intentionally ignored - focusing a cross-origin iframe may throw
       // a SecurityError; copy will still be attempted on the parent document.
     }
   } else {
@@ -231,7 +231,7 @@ async function extractTextFromGoogleDocsCopy(): Promise<string> {
     try {
       prevActiveEl.focus();
     } catch (_e) {
-      // Intentionally ignored — restoring focus on a detached or restricted
+      // Intentionally ignored - restoring focus on a detached or restricted
       // element may throw; this is best-effort only.
     }
   }
@@ -424,4 +424,4 @@ function closeMarkdownSidebar() {
   }
 }
 
-console.log('Workspace Toolkit for Google Docs Content Script Loaded Successfully.');
+console.log('Kitpane Docs Content Script Loaded Successfully.');

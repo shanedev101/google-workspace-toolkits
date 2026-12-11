@@ -59,7 +59,7 @@ function handlePreviewMutation() {
 
   if (!headerInfo) {
     if (lastHeaderId !== null || lastHeaderName !== null) {
-      console.log('[Workspace Toolkit for Google] Preview closed.');
+      console.log('[Kitpane] Preview closed.');
       lastHeaderId = null;
       lastHeaderName = null;
       iframeRawText = null;
@@ -74,7 +74,7 @@ function handlePreviewMutation() {
   const { fileName, fileId } = headerInfo;
 
   if (fileId !== lastHeaderId || fileName !== lastHeaderName) {
-    console.log('[Workspace Toolkit for Google] Scanned for preview header:', headerInfo);
+    console.log('[Kitpane] Scanned for preview header:', headerInfo);
 
     // Clean up old elements from previous file preview if they exist
     const btn = document.getElementById('md-preview-toggle-btn');
@@ -113,9 +113,7 @@ function handlePreviewMutation() {
 
   // If header is found but textContainer is not loaded yet, start polling
   if (!retryInterval) {
-    console.log(
-      '[Workspace Toolkit for Google] Header found but textContainer missing. Starting polling retry...'
-    );
+    console.log('[Kitpane] Header found but textContainer missing. Starting polling retry...');
     let attempts = 0;
     retryInterval = setInterval(() => {
       attempts++;
@@ -128,7 +126,7 @@ function handlePreviewMutation() {
         }
       } else if (attempts > 30) {
         // 6 seconds maximum wait
-        console.log('[Workspace Toolkit for Google] Polling retry timed out.');
+        console.log('[Kitpane] Polling retry timed out.');
         clearInterval(retryInterval!);
         retryInterval = null;
       }
@@ -234,9 +232,9 @@ function injectPreviewToggle(textContainer: HTMLElement, fileId: string | null) 
 }
 
 if (window.isMdDriveContextValid && window.isMdDriveContextValid()) {
-  console.log('Workspace Toolkit for Google Drive: Valid instance already running.');
+  console.log('Kitpane Drive: Valid instance already running.');
 } else {
-  console.log('Workspace Toolkit for Google Drive: Initializing...');
+  console.log('Kitpane Drive: Initializing...');
   cleanupOldContext();
 
   window.isMdDriveContextValid = () => isContextValid();
@@ -312,7 +310,7 @@ if (window.isMdDriveContextValid && window.isMdDriveContextValid()) {
   startObserving();
 }
 
-console.log('Workspace Toolkit for Google Drive Content Script Loaded Successfully.');
+console.log('Kitpane Drive Content Script Loaded Successfully.');
 
 // -----------------------------------------------------------------------------
 // CROSS-ORIGIN IFRAME RAW TEXT EXTRACTION SYSTEM (PARENT LISTENER)
@@ -336,10 +334,7 @@ function handleIframeMessage(event: MessageEvent) {
     typeof event.data.text === 'string'
   ) {
     iframeRawText = event.data.text;
-    console.log(
-      '[Workspace Toolkit for Google] Raw text received from iframe. Length:',
-      iframeRawText?.length
-    );
+    console.log('[Kitpane] Raw text received from iframe. Length:', iframeRawText?.length);
   }
 }
 window.addEventListener('message', handleIframeMessage);
