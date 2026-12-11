@@ -3,6 +3,7 @@ import './saduo-fonts.css';
 import './saduo-tokens.css';
 import './panel.css';
 import './controls.css';
+import './select.css';
 import { setupTableTab } from './convert/view';
 import { setupRecent } from './file/recent';
 import { setupFileTab } from './file/view';

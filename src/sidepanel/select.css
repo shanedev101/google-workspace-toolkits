@@ -1,0 +1,93 @@
+/*
+ * Drop downs and their lists. Uses the customizable select of Chrome 135 and
+ * later; older versions keep the system list.
+ */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-100);
+    min-width: 168px;
+    min-height: 40px;
+    padding: 0 var(--space-100);
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-sm);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+    transition: background-color var(--dur-color) var(--ease);
+  }
+
+  select:hover {
+    background: var(--btn-hover);
+  }
+
+  select::picker-icon {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-right: var(--space-050);
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform var(--dur-color) var(--ease);
+  }
+
+  select:open::picker-icon {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  ::picker(select) {
+    min-width: anchor-size(width);
+    margin-block: var(--space-050);
+    padding: var(--space-050);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    /* The list floats above the page, so it may cast a small shadow. */
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  }
+
+  option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-200);
+    min-height: 36px;
+    padding: 0 var(--space-100);
+    /* Inner radius is the list radius minus its padding. */
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  option + option {
+    margin-top: var(--space-025);
+  }
+
+  option:hover,
+  option:focus-visible {
+    background: var(--btn-hover);
+  }
+
+  option:focus-visible {
+    outline-offset: -2px;
+  }
+
+  option:checked {
+    background: var(--primary-bg);
+    color: var(--primary-text);
+    font-weight: var(--fw-semibold);
+  }
+
+  option::checkmark {
+    order: 1;
+    content: '\2713';
+  }
+}
