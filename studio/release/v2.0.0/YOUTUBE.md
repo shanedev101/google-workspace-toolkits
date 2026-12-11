@@ -36,7 +36,7 @@ Description:
 ```text
 Kitpane là tiện ích Chrome miễn phí, thêm một bảng công cụ bên cạnh Google Drive, Docs và Sheets.
 
-• Lấy link gọn, link tạo bản sao, tải PDF, Word, Excel chỉ một lần bấm
+• Lấy link gọn, link tạo bản sao, tải tệp chỉ một lần bấm
 • Đổi bảng qua lại giữa Sheets, Markdown, CSV, JSON
 • Xem Markdown, công thức LaTeX và sơ đồ Mermaid ngay trên trang
 • Viết Markdown rồi dán vào Docs vẫn giữ định dạng
@@ -71,7 +71,7 @@ Description:
 ```text
 Kitpane is a free Chrome extension that adds a toolkit beside Google Drive, Docs and Sheets.
 
-• Clean links, "make a copy" links, PDF, Word and Excel downloads in one click
+• Clean links, "make a copy" links, file downloads in one click
 • Convert tables between Sheets, Markdown, CSV and JSON
 • See Markdown, LaTeX math and Mermaid diagrams right on the page
 • Write Markdown and paste it into Docs with the formatting kept

@@ -18,7 +18,7 @@ XEM TRƯỚC NGAY TRÊN TRANG
 • Bật "Tự động xem trước" thì không cần bấm nút.
 
 BẢNG BÊN CẠNH
-• Tệp này: sao chép link gọn, link tạo bản sao, link chỉ xem; tải PDF, Word, Excel, CSV, PowerPoint, Markdown.
+• Tệp này: sao chép link gọn, link tạo bản sao, link chỉ xem; tải tệp về ở các định dạng khác.
 • Bảng: dán ô từ Sheets, bảng Markdown, CSV hoặc JSON rồi lấy ra định dạng bạn cần.
 • Soạn: viết Markdown, xem ngay, bấm "Sao chép sang Docs" để dán mà vẫn giữ định dạng.
 

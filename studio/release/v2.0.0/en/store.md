@@ -18,7 +18,7 @@ PREVIEW ON THE PAGE
 • Turn on Auto preview and skip the button.
 
 SIDE PANEL
-• This file: copy a clean link, a "make a copy" link or a view only link; download PDF, Word, Excel, CSV, PowerPoint or Markdown.
+• This file: copy a clean link, a "make a copy" link or a view only link; download the file in other formats.
 • Tables: paste Sheets cells, a Markdown table, CSV or JSON and get the format you need.
 • Write: write Markdown with a live preview, then Copy for Docs and paste with the formatting kept.
 

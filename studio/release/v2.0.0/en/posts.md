@@ -20,7 +20,7 @@ Image: `images/post-1080x1080.png`
 ```text
 I just released Kitpane 2.0, a side panel for the small jobs you keep doing by hand in Google Workspace:
 
-• Clean links, "make a copy" links, PDF, Word and Excel downloads in one click
+• Clean links, "make a copy" links, file downloads in one click
 • Convert tables between Sheets, Markdown, CSV and JSON
 • See math and diagrams in your Markdown files right inside Drive
 • Write Markdown and paste it into Docs with the formatting kept

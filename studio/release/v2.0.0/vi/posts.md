@@ -9,7 +9,7 @@ Thay `LINK` bằng link Chrome Web Store sau khi được duyệt.
 ```text
 Mình vừa ra Kitpane 2.0, bộ công cụ nằm bên cạnh khi bạn dùng Google Drive, Docs và Sheets.
 
-• Lấy link gọn, link tạo bản sao, tải PDF, Word, Excel chỉ một lần bấm
+• Lấy link gọn, link tạo bản sao, tải tệp chỉ một lần bấm
 • Đổi bảng qua lại giữa Sheets, Markdown, CSV, JSON
 • Xem công thức và sơ đồ trong tệp Markdown ngay trên Drive
 • Viết Markdown rồi dán vào Docs vẫn giữ định dạng

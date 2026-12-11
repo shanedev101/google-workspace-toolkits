@@ -19,7 +19,7 @@ A Chrome side panel for Google Drive, Docs, Sheets and Slides: one click links a
 
 **Side panel**
 
-- **This file**: copy a clean link, a Markdown link, a "make a copy" link or a direct download link; download as PDF, Word, Excel, CSV or PowerPoint; send the open doc or sheet into the panel.
+- **This file**: copy a clean link, a Markdown link, a "make a copy" link or a direct download link; download the file in other formats; send the open doc or sheet into the panel.
 - **Tables**: paste cells from Sheets, Markdown, CSV or JSON and copy the table in any of those formats.
 - **Write**: Markdown editor with math and Mermaid preview, and a copy button that keeps formatting when pasted into Docs.
 
