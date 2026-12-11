@@ -1,5 +1,5 @@
 /** The "Settings" tab. */
-import { onLanguage, setLanguage, t, type Language, type TextKey } from '../i18n';
+import { onLanguage, t, type TextKey } from '../i18n';
 import { byId, showTab, toast } from '../ui';
 import { setupIntegrations } from './integrations';
 
@@ -36,7 +36,6 @@ function bindAutoPreview(stored: unknown): void {
 
 export function setupSettingsTab(
   stored: Record<string, unknown>,
-  language: Language,
   themeChanged: (mode: string) => void
 ): void {
   const positions = [...document.querySelectorAll<HTMLSelectElement>('select.position')];
@@ -49,7 +48,6 @@ export function setupSettingsTab(
     }
   });
 
-  bindSelect('language', 'language', language, (value) => setLanguage(value as Language));
   bindSelect('theme', 'themeMode', stored.themeMode, themeChanged);
   bindSelect('sheets-btn-position', 'sheetsBtnPosition', stored.sheetsBtnPosition);
   bindSelect('drive-btn-position', 'driveBtnPosition', stored.driveBtnPosition);

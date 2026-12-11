@@ -1,3 +1,4 @@
+import { label, tr } from '../shared/strings';
 import { findPreviewHeader, findTextContainer } from './detect';
 import { getRawText, requestTextFromIframes } from './rawText';
 import { openPreviewOverlay } from './overlay';
@@ -9,8 +10,6 @@ import {
   injectGlobalButtonStyles,
   isContextValid,
 } from '../shared/utils';
-
-const READ_ERROR = '# Error\nCould not read this file. Reload the page and try again.';
 
 let isDark = true;
 getThemePreference((dark) => {
@@ -142,7 +141,7 @@ function injectPreviewToggle(textContainer: HTMLElement, fileId: string | null) 
   const button = document.createElement('button');
   button.id = 'md-preview-toggle-btn';
   button.className = 'glass-overlay-button';
-  button.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> Preview Markdown`;
+  button.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> ${label('previewMarkdown')}`;
 
   // Set premium glassmorphic inline styles to ensure it remains beautifully styled in the host DOM
   button.style.position = 'fixed';
@@ -203,7 +202,8 @@ function injectPreviewToggle(textContainer: HTMLElement, fileId: string | null) 
 
     if (isPreviewMode) {
       button.innerHTML =
-        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg> Show Raw Text';
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg> ' +
+        label('showOriginal');
 
       button.disabled = true;
       const rawText = await getRawText(textContainer, fileId, () => iframeRawText);
@@ -216,12 +216,12 @@ function injectPreviewToggle(textContainer: HTMLElement, fileId: string | null) 
       const closeWithEscape = () => {
         if (isPreviewMode) button.click();
       };
-      const opened = openPreviewOverlay(rawText || READ_ERROR, isDark);
+      const opened = openPreviewOverlay(rawText || tr('readError'), isDark);
       const overlay = document.getElementById('md-drive-preview-container');
       if (overlay) closeOnEscape(overlay, closeWithEscape);
       await opened;
     } else {
-      button.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> Preview Markdown`;
+      button.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> ${label('previewMarkdown')}`;
 
       // Restore native text viewer
       textContainer.style.display = originalDisplay;

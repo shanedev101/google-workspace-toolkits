@@ -1,3 +1,4 @@
+import { label, tr } from '../shared/strings';
 import { createShadowContainer } from '../shared/shadow-ui';
 import { renderMarkdown } from '../../renderer/markdown';
 import { renderDiagrams } from '../../renderer/diagram';
@@ -115,7 +116,7 @@ function injectSheetsPreviewButton(cellText: string) {
   const btn = document.createElement('button');
   btn.id = 'md-sheets-preview-btn';
   btn.className = 'glass-overlay-button';
-  btn.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> Markdown Cell`;
+  btn.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> ${label('markdownCell')}`;
 
   btn.style.position = 'fixed';
   btn.style.zIndex = '999999999';
@@ -213,7 +214,7 @@ function openSheetsMarkdownModal(markdownText: string) {
   title.style.display = 'flex';
   title.style.alignItems = 'center';
   title.style.gap = '8px';
-  title.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 18px; height: 18px;" /><span style="font-weight: bold; color: var(--text-primary);">Markdown Cell Render</span>`;
+  title.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 18px; height: 18px;" /><span style="font-weight: bold; color: var(--text-primary);">${label('cellTitle')}</span>`;
 
   const closeBtn = document.createElement('button');
   closeBtn.innerText = '✕';
@@ -243,7 +244,7 @@ function openSheetsMarkdownModal(markdownText: string) {
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
         <div>
-          <div style="font-weight: 600; margin-bottom: 4px;">Markdown Rendering Error</div>
+          <div style="font-weight: 600; margin-bottom: 4px;">${tr('renderError')}</div>
           <div style="font-size: 13px; font-family: monospace; opacity: 0.9;">${errMessage}</div>
         </div>
       </div>

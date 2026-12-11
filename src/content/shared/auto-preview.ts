@@ -6,6 +6,7 @@ import { renderDiagrams } from '../../renderer/diagram';
 import { renderMarkdown } from '../../renderer/markdown';
 import { onKeyDown } from './escape';
 import { createShadowContainer } from './shadow-ui';
+import { label, tr } from './strings';
 import { isContextValid } from './utils';
 
 export const AUTO_CARD_ID = 'md-auto-preview';
@@ -75,10 +76,10 @@ export function createAutoPreview(isDark: () => boolean) {
       .markdown-body > :first-child { margin-top: 0; }
     `;
     const header = document.createElement('header');
-    header.textContent = 'Markdown preview';
+    header.innerHTML = label('cardTitle');
     const close = document.createElement('button');
     close.textContent = '✕';
-    close.setAttribute('aria-label', 'Close preview');
+    close.setAttribute('aria-label', tr('closePreview'));
     close.addEventListener('click', dismiss);
     header.append(close);
     const body = document.createElement('div');

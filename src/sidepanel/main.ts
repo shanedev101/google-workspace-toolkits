@@ -33,6 +33,25 @@ function setupTabs(): void {
   });
 }
 
+/** The VI | EN switch. The choice also changes the buttons on Google pages. */
+function setupLanguage(initial: Language): void {
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-lang]')];
+  const use = (language: Language) => {
+    setLanguage(language);
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.lang === language));
+    }
+  };
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const language = button.dataset.lang as Language;
+      chrome.storage.local.set({ language });
+      use(language);
+    });
+  }
+  use(initial);
+}
+
 async function start(): Promise<void> {
   const stored = await chrome.storage.local.get([
     'themeMode',
@@ -47,7 +66,7 @@ async function start(): Promise<void> {
     (stored.language as Language) || (navigator.language.startsWith('vi') ? 'vi' : 'en');
 
   applyTheme();
-  setLanguage(language);
+  setupLanguage(language);
   setupTabs();
   showTab((stored.panelTab as TabName) || 'file');
   setupRecent();
@@ -61,7 +80,7 @@ async function start(): Promise<void> {
     renderPreview();
   };
   systemDark.addEventListener('change', () => themeChanged(themeMode));
-  setupSettingsTab(stored, language, themeChanged);
+  setupSettingsTab(stored, themeChanged);
 
   byId('app-version').textContent = `v${chrome.runtime.getManifest().version}`;
 }

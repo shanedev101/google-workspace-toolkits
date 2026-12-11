@@ -1,3 +1,4 @@
+import { label, tr } from '../shared/strings';
 import { createShadowContainer } from '../shared/shadow-ui';
 import { renderMarkdown } from '../../renderer/markdown';
 import { renderDiagrams } from '../../renderer/diagram';
@@ -17,11 +18,6 @@ getThemePreference((dark) => {
 
 let autoOn = false;
 let hintShown = false;
-const SCREEN_READER_HINT = [
-  '**Auto preview needs one Docs setting**',
-  'Turn it on once: **Tools > Accessibility > Turn on screen reader support**, then OK.',
-  'Until then, use the **Preview Markdown** button.',
-].join('\n\n');
 const autoPreview = createAutoPreview(() => isDark);
 watchAutoPreview((on) => {
   autoOn = on;
@@ -146,7 +142,7 @@ function handleTextSelection(isDragSelection: boolean) {
   // Without screen reader support Docs hides the selected text, so say it once.
   if (autoOn && isDragSelection && !selectedText.trim() && !hintShown) {
     hintShown = true;
-    autoPreview.show(SCREEN_READER_HINT);
+    autoPreview.show(tr('screenReaderHint'));
   }
 
   if (selectedText.trim()) {
@@ -249,7 +245,7 @@ function showFloatingIndicator(selectedText: string) {
   const indicator = document.createElement('button');
   indicator.id = 'md-docs-indicator';
   indicator.className = 'glass-overlay-button';
-  indicator.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> Preview Markdown`;
+  indicator.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;" /> ${label('previewMarkdown')}`;
   indicator.style.position = 'fixed';
   indicator.style.zIndex = '999999';
 
@@ -324,7 +320,7 @@ function openMarkdownSidebar(markdownText: string) {
   title.style.display = 'flex';
   title.style.alignItems = 'center';
   title.style.gap = '8px';
-  title.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 18px; height: 18px;" /><span style="font-weight: bold; font-size: 14px; color: var(--text-primary);">Markdown Selection Preview</span>`;
+  title.innerHTML = `<img src="${chrome.runtime.getURL('assets/icon_16.png')}" style="width: 18px; height: 18px;" /><span style="font-weight: bold; font-size: 14px; color: var(--text-primary);">${label('selectionTitle')}</span>`;
 
   const closeBtn = document.createElement('button');
   closeBtn.innerText = '✕';
@@ -353,27 +349,27 @@ function openMarkdownSidebar(markdownText: string) {
             <line x1="12" y1="8" x2="12.01" y2="8"></line>
           </svg>
           <div>
-            <div style="font-weight: 600; margin-bottom: 2px;">Google Docs Setup Required</div>
-            <div style="font-size: 13px; opacity: 0.9;">One-time configuration needed to preview selections.</div>
+            <div style="font-weight: 600; margin-bottom: 2px;">${tr('setupTitle')}</div>
+            <div style="font-size: 13px; opacity: 0.9;">${tr('setupSubtitle')}</div>
           </div>
         </div>
         
         <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
-          Google Docs uses custom Canvas rendering, which blocks normal extensions from reading highlighted text. Turning on <strong>Screen Reader support</strong> forces Docs to expose text selections to the browser.
+          ${tr('setupBody')}
         </p>
 
         <div style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
-          <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 600;">Enable Screen Reader Support:</h4>
+          <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 600;">${tr('setupHeading')}</h4>
           <ol style="margin: 0; padding-left: 20px; font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
-            <li>Go to <strong>Tools</strong> in the top menu.</li>
-            <li>Select <strong>Accessibility settings</strong>.</li>
-            <li>Check <strong>"Turn on screen reader support"</strong>.</li>
-            <li>Click <strong>OK</strong>.</li>
+            <li>${tr('setupStep1')}</li>
+            <li>${tr('setupStep2')}</li>
+            <li>${tr('setupStep3')}</li>
+            <li>${tr('setupStep4')}</li>
           </ol>
         </div>
         
-        <p style="font-size: 12px; color: var(--text-muted); font-style: italic; margin: 0;">
-          Note: This is a secure Google Docs account-wide setting. You only need to do this once.
+        <p style="font-size: 12px; color: var(--text-muted); margin: 0;">
+          ${tr('setupNote')}
         </p>
       </div>
     `;
@@ -390,7 +386,7 @@ function openMarkdownSidebar(markdownText: string) {
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
           <div>
-            <div style="font-weight: 600; margin-bottom: 4px;">Markdown Rendering Error</div>
+            <div style="font-weight: 600; margin-bottom: 4px;">${tr('renderError')}</div>
             <div style="font-size: 13px; font-family: monospace; opacity: 0.9;">${errMessage}</div>
           </div>
         </div>

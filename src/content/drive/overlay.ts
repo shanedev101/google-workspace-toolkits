@@ -1,3 +1,4 @@
+import { tr } from '../shared/strings';
 import { createShadowContainer } from '../shared/shadow-ui';
 import { renderMarkdown } from '../../renderer/markdown';
 import { renderDiagrams } from '../../renderer/diagram';
@@ -82,7 +83,7 @@ export async function openPreviewOverlay(rawText: string, isDark: boolean): Prom
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
         <div>
-          <div style="font-weight: 600; margin-bottom: 4px;">Markdown Rendering Error</div>
+          <div style="font-weight: 600; margin-bottom: 4px;">${tr('renderError')}</div>
           <div style="font-size: 13px; font-family: monospace; opacity: 0.9;">${errMessage}</div>
         </div>
       </div>
